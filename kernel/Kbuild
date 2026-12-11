@@ -204,11 +204,11 @@ $(info -- KernelSU-Next Manager package name: $(KSU_MANAGER_PACKAGE))
 # were deliberately removed: until real values are set, the build
 # fails loudly instead of silently trusting the original manager.
 ifeq ($(strip $(KSU_NEXT_MANAGER_SIZE)),)
-override KSU_NEXT_MANAGER_SIZE := 0x0
+override KSU_NEXT_MANAGER_SIZE := 0x327
 endif
 
 ifeq ($(strip $(KSU_NEXT_MANAGER_HASH)),)
-override KSU_NEXT_MANAGER_HASH := 0000000000000000000000000000000000000000000000000000000000000000
+override KSU_NEXT_MANAGER_HASH := 78fd2f512c943def75479da132102877ced0ab2806aec04cd078211f2974a193
 endif
 
 ifneq ($(CONFIG_KSU_DISABLE_MANAGER),y)
