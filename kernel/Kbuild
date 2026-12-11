@@ -185,17 +185,39 @@ endif
 KSU_NEW_DCACHE_FLUSH := $(shell grep -q __flush_dcache_area $(srctree)/arch/arm64/include/asm/cacheflush.h ; echo $$?)
 $(info -- KernelSU-Next new DCACHE flush: $(KSU_NEW_DCACHE_FLUSH))
 
-ifndef KSU_NEXT_MANAGER_SIZE
-KSU_NEXT_MANAGER_SIZE := 0x3e6
+# kaer-custom: this kernel must recognize ONLY our manager
+# (com.kaer.ksunext signed with our own key), never the upstream
+# KernelSU-Next manager. Pin the package name by default so both
+# built-in and LKM builds enforce the package check in
+# throne_tracker.c; an explicit KSU_MANAGER_PACKAGE=... still wins.
+ifeq ($(strip $(KSU_MANAGER_PACKAGE)),)
+override KSU_MANAGER_PACKAGE := com.kaer.ksunext
 endif
-
-ifndef KSU_NEXT_MANAGER_HASH
-KSU_NEXT_MANAGER_HASH := 79e590113c4c4c0c222978e413a5faa801666957b1212a328e46c00c69821bf7
-endif
-
-ifdef KSU_MANAGER_PACKAGE
 ccflags-y += -DKSU_MANAGER_PACKAGE=\"$(KSU_MANAGER_PACKAGE)\"
 $(info -- KernelSU-Next Manager package name: $(KSU_MANAGER_PACKAGE))
+
+# TODO(kaer-custom): fill in the size/hash of OUR manager signing
+# certificate once the new keystore exists, replacing the 0x0 /
+# all-zero placeholders below (or pass KSU_NEXT_MANAGER_SIZE /
+# KSU_NEXT_MANAGER_HASH on the make command line, as
+# .github/workflows/ddk-lkm-ksu.yml does). The upstream defaults
+# were deliberately removed: until real values are set, the build
+# fails loudly instead of silently trusting the original manager.
+ifeq ($(strip $(KSU_NEXT_MANAGER_SIZE)),)
+override KSU_NEXT_MANAGER_SIZE := 0x0
+endif
+
+ifeq ($(strip $(KSU_NEXT_MANAGER_HASH)),)
+override KSU_NEXT_MANAGER_HASH := 0000000000000000000000000000000000000000000000000000000000000000
+endif
+
+ifneq ($(CONFIG_KSU_DISABLE_MANAGER),y)
+ifeq ($(KSU_NEXT_MANAGER_SIZE),0x0)
+$(error kaer-custom: KSU_NEXT_MANAGER_SIZE is not set (TODO placeholder). Set it to our manager signing certificate size in kernel/Kbuild or pass KSU_NEXT_MANAGER_SIZE=... to make; refusing to build a kernel that would trust the upstream manager)
+endif
+ifeq ($(KSU_NEXT_MANAGER_HASH),0000000000000000000000000000000000000000000000000000000000000000)
+$(error kaer-custom: KSU_NEXT_MANAGER_HASH is not set (TODO placeholder). Set it to our manager signing certificate hash in kernel/Kbuild or pass KSU_NEXT_MANAGER_HASH=... to make; refusing to build a kernel that would trust the upstream manager)
+endif
 endif
 
 $(info -- KernelSU-Next Manager signature size: $(KSU_NEXT_MANAGER_SIZE))
