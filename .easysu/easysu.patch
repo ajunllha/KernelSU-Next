@@ -1,27 +1,3 @@
-diff --git a/.github/workflows/build-lkm.yml b/.github/workflows/build-lkm.yml
-index 133fe99..eab6cdc 100644
---- a/.github/workflows/build-lkm.yml
-+++ b/.github/workflows/build-lkm.yml
-@@ -28,9 +28,7 @@ jobs:
-           - android13-5.15
-           - android14-5.15
-           - android14-6.1
--          - android15-6.6
-           - android16-6.12
--          - android17-6.18
-     uses: ./.github/workflows/ddk-lkm-ksu.yml
-     with:
-       kmi: ${{ matrix.kmi }}
-@@ -47,9 +45,7 @@ jobs:
-           - android13-5.15
-           - android14-5.15
-           - android14-6.1
--          - android15-6.6
-           - android16-6.12
--          - android17-6.18
-     uses: ./.github/workflows/ddk-lkm-susfs.yml
-     with:
-       kmi: ${{ matrix.kmi }}
 diff --git a/kernel/Kbuild b/kernel/Kbuild
 index 17febd0..de1ed36 100644
 --- a/kernel/Kbuild
