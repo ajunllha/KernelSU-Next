@@ -14,7 +14,7 @@ jobs:
           git config user.name "kaer"
           git config user.email "kaer@localhost"
           git apply .easysu/easysu.patch
-          rm -rf .easysu .github/workflows/apply-easysu.yml
+          rm -rf .easysu
           git add -A
           git commit -m "EasySU: com.kaer.ksunext, custom icon/splash/UI, kernel pinned to our manager, 6 KMIs"
           git push origin HEAD:kaer-custom
